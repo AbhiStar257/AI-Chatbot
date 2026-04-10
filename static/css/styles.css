@@ -1,0 +1,428 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap');
+
+/* ── CSS Variables ── */
+:root {
+  --bg-deep:        #020408;
+  --bg-panel:       #080d14;
+  --bg-message:     #0b1220;
+  --c1: #ff0080;
+  --c2: #ff4000;
+  --c3: #ffcc00;
+  --c4: #00ff88;
+  --c5: #00cfff;
+  --c6: #8000ff;
+  --glow-blue:      0 0 8px #00cfff88, 0 0 20px #00cfff44;
+  --glow-pink:      0 0 8px #ff008088, 0 0 20px #ff008044;
+  --text-primary:   #e8f4ff;
+  --text-dim:       #4a6080;
+  --radius:         16px;
+}
+
+/* ── Body ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg-deep);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Rajdhani', sans-serif;
+  overflow: hidden;
+}
+
+/* Animated background grid */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 207, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 207, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Ambient glow blobs */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 15% 50%, rgba(128, 0, 255, 0.08) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 20%, rgba(255, 0, 128, 0.07) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 90%, rgba(0, 207, 255, 0.06) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ────────────────────────────
+   CHAT WINDOW
+──────────────────────────── */
+.chat-window {
+  position: relative;
+  z-index: 10;
+  width: 440px;
+  height: 680px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-panel);
+  border-radius: var(--radius);
+  overflow: hidden;
+
+  /* Rainbow animated border */
+  border: 1.5px solid transparent;
+  background-clip: padding-box;
+  box-shadow:
+    0 0 0 1.5px transparent,
+    0 30px 80px rgba(0,0,0,0.8),
+    0 0 40px rgba(0, 207, 255, 0.08);
+}
+
+/* Rainbow border via pseudo element */
+.chat-window::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: calc(var(--radius) + 1.5px);
+  background: linear-gradient(
+    var(--angle, 0deg),
+    var(--c1), var(--c2), var(--c3),
+    var(--c4), var(--c5), var(--c6), var(--c1)
+  );
+  z-index: -1;
+  animation: rotateBorder 4s linear infinite;
+}
+
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes rotateBorder {
+  to { --angle: 360deg; }
+}
+
+/* Inner mask to keep dark bg */
+.chat-window::after {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  border-radius: calc(var(--radius) - 1px);
+  background: var(--bg-panel);
+  z-index: -1;
+}
+
+/* ────────────────────────────
+   HEADER
+──────────────────────────── */
+.chat-header {
+  padding: 18px 24px;
+  background: linear-gradient(135deg, #0a1628 0%, #0d1f3c 100%);
+  border-bottom: 1px solid rgba(0, 207, 255, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.chat-header::before {
+  content: '◈';
+  font-size: 1.4rem;
+  background: linear-gradient(135deg, var(--c5), var(--c6));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px #00cfff); }
+  50%       { opacity: 0.5; filter: drop-shadow(0 0 2px #00cfff); }
+}
+
+.chat-header h2 {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, var(--c5), var(--c4), var(--c5));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 3s linear infinite;
+}
+
+@keyframes shimmer {
+  to { background-position: 200% center; }
+}
+
+.status-dot {
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c4);
+  box-shadow: 0 0 8px var(--c4), 0 0 16px var(--c4);
+  animation: blink 2s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+/* ────────────────────────────
+   MESSAGES AREA
+──────────────────────────── */
+.messages-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+.messages-area::-webkit-scrollbar { width: 3px; }
+.messages-area::-webkit-scrollbar-track { background: transparent; }
+.messages-area::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--c5), var(--c6));
+  border-radius: 3px;
+}
+
+/* ────────────────────────────
+   MESSAGE BUBBLES
+──────────────────────────── */
+.message {
+  max-width: 78%;
+  padding: 11px 16px;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  animation: msgIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  word-break: break-word;
+}
+
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* User message */
+.message.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #0f2a5e 0%, #1a1060 100%);
+  color: #c8e8ff;
+  border: 1px solid rgba(0, 207, 255, 0.25);
+  border-bottom-right-radius: 3px;
+  box-shadow:
+    0 0 12px rgba(0, 207, 255, 0.1),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+.message.user::after {
+  content: '';
+  position: absolute;
+  bottom: 0; right: -6px;
+  width: 0; height: 0;
+  border: 6px solid transparent;
+  border-left-color: #1a1060;
+  border-bottom: 0;
+}
+
+/* Bot message */
+.message.bot {
+  align-self: flex-start;
+  background: linear-gradient(135deg, #0a1a0f 0%, #071520 100%);
+  color: #b8f0d8;
+  border: 1px solid rgba(0, 255, 136, 0.2);
+  border-bottom-left-radius: 3px;
+  box-shadow:
+    0 0 12px rgba(0, 255, 136, 0.08),
+    inset 0 1px 0 rgba(255,255,255,0.03);
+}
+
+.message.bot::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: -6px;
+  width: 0; height: 0;
+  border: 6px solid transparent;
+  border-right-color: #071520;
+  border-bottom: 0;
+}
+
+/* ────────────────────────────
+   TYPING INDICATOR
+──────────────────────────── */
+.typing-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px 8px;
+}
+
+.typing-label {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.typing-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.typing-dots span {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--c4);
+  box-shadow: 0 0 6px var(--c4);
+  animation: typingBounce 1.2s ease-in-out infinite;
+}
+
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; background: var(--c5); box-shadow: 0 0 6px var(--c5); }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; background: var(--c6); box-shadow: 0 0 6px var(--c6); }
+
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30%           { transform: translateY(-7px); }
+}
+
+/* ────────────────────────────
+   INPUT AREA
+──────────────────────────── */
+.input-area {
+  display: flex;
+  padding: 14px 16px;
+  gap: 10px;
+  background: rgba(8, 13, 20, 0.9);
+  border-top: 1px solid rgba(0, 207, 255, 0.08);
+  flex-shrink: 0;
+  align-items: center;
+}
+
+/* Input field */
+.input-area input {
+  flex: 1;
+  padding: 12px 18px;
+  border-radius: 25px;
+  border: 1px solid rgba(0, 207, 255, 0.2);
+  background: rgba(5, 15, 30, 0.9);
+  color: var(--text-primary);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.input-area input::placeholder {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.input-area input:focus {
+  border-color: rgba(0, 207, 255, 0.6);
+  box-shadow: var(--glow-blue), inset 0 0 12px rgba(0, 207, 255, 0.05);
+}
+
+/* Send Button */
+.input-area button {
+  position: relative;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 25px;
+  background: linear-gradient(135deg, #0a2a5e, #0d1f3c);
+  color: var(--c5);
+  font-family: 'Orbitron', monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.3s;
+
+  /* Rainbow animated border */
+  border: 1.5px solid transparent;
+  background-clip: padding-box;
+  box-shadow:
+    0 0 12px rgba(0, 207, 255, 0.3),
+    0 0 24px rgba(0, 207, 255, 0.1);
+}
+
+/* Button rainbow border */
+.input-area button::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 25px;
+  background: linear-gradient(
+    var(--btn-angle, 0deg),
+    var(--c5), var(--c4), var(--c6), var(--c1), var(--c5)
+  );
+  z-index: -1;
+  animation: rotateBtnBorder 3s linear infinite;
+}
+
+@property --btn-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes rotateBtnBorder {
+  to { --btn-angle: 360deg; }
+}
+
+/* Button inner bg */
+.input-area button::after {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 23px;
+  background: linear-gradient(135deg, #061528, #0d1f3c);
+  z-index: -1;
+  transition: background 0.3s;
+}
+
+/* Button sweep shine */
+.input-area button .shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 25px;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.08) 50%, transparent 60%);
+  background-size: 200% auto;
+  animation: btnShine 3s linear infinite;
+}
+
+@keyframes btnShine {
+  from { background-position: -100% center; }
+  to   { background-position: 300% center; }
+}
+
+.input-area button:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 20px rgba(0, 207, 255, 0.5),
+    0 0 40px rgba(0, 207, 255, 0.2),
+    0 6px 20px rgba(0,0,0,0.4);
+  color: #fff;
+}
+
+.input-area button:active {
+  transform: translateY(1px) scale(0.97);
+  box-shadow: 0 0 10px rgba(0, 207, 255, 0.3);
+}
